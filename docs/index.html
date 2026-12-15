@@ -1,1 +1,296 @@
-<h1>RIGE-GS</h1><p>Coming soon.</p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RIGE-GS: Rendering-Free Information Gain for Equirectangular Gaussian Splatting</title>
+<meta name="description" content="RIGE-GS (WACV 2027): a rendering-free next-best-view method for equirectangular 3D Gaussian Splatting that selects views in milliseconds.">
+<meta property="og:title" content="RIGE-GS (WACV 2027)">
+<meta property="og:description" content="Rendering-free next-best-view selection for equirectangular 3D Gaussian Splatting.">
+<meta property="og:image" content="https://huiseong-lee.github.io/RIGE-GS/assets/teaser.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ===================== Header ===================== -->
+<header class="container">
+  <a class="back" href="https://huiseong-lee.github.io/">← Huiseong Lee</a>
+  <span class="venue">WACV 2027</span>
+  <h1>
+    <span class="name">RIGE-GS</span>
+    <span class="sub">Rendering-Free Information Gain for Equirectangular Gaussian Splatting</span>
+  </h1>
+  <div class="authors">
+    <a href="https://huiseong-lee.github.io/">Huiseong Lee</a> and
+    <a href="https://scholar.google.com/citations?user=0Twj2DkAAAAJ">Hyungki Kim</a><sup>*</sup>
+  </div>
+  <div class="affil">
+    Chungnam National University, Republic of Korea<br>
+    <span class="note"><sup>*</sup>Corresponding author</span>
+  </div>
+
+  <div class="buttons">
+    <a class="btn" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6"/></svg>Paper
+    </a>
+    <span class="btn disabled">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>Code (Coming Soon)
+    </span>
+    <a class="btn ghost" href="#bibtex">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h10M7 12h10M7 17h6"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg>BibTeX
+    </a>
+  </div>
+</header>
+
+<!-- ===================== Teaser ===================== -->
+<section class="teaser">
+  <div class="container">
+    <p class="tldr">Which viewpoint is the most informative for reconstructing a 3D scene from equirectangular images?</p>
+    <figure class="fig">
+      <img src="assets/teaser.jpg" alt="Novel view synthesis comparison on ERP images: 3DGS, 360-GS, RIGE-GS, and ground truth">
+      <div class="fig-labels"><span>3DGS</span><span>360-GS</span><span class="ours">RIGE-GS (Ours)</span><span>Ground Truth</span></div>
+      <figcaption><b>Novel view synthesis on ERP images with the same number of training views.</b> The perspective Jacobian of 3DGS breaks down in the ERP domain. An ERP-aware backbone (360-GS) stabilizes rendering, but random view selection still leaves regions under-observed. RIGE-GS selects views on the same backbone and recovers those regions.</figcaption>
+    </figure>
+
+    <div class="highlights">
+      <div class="hl">
+        <div class="big">15–24×</div>
+        <div class="what">Faster view selection</div>
+        <div class="detail">65–147 ms per selection step, versus 1.4–2.5 s for rendering-based criteria.</div>
+      </div>
+      <div class="hl">
+        <div class="big">+0.32 dB</div>
+        <div class="what">Higher PSNR</div>
+        <div class="detail">Over the strongest rendering-based policy (POp-GS) at 10k iterations, under the same backbone and candidate pool.</div>
+      </div>
+      <div class="hl">
+        <div class="big">Bias-free</div>
+        <div class="what">By construction</div>
+        <div class="detail">A closed-form, per-Gaussian criterion with no latitude term, unaffected by the non-uniform pixel density of ERP.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Abstract ===================== -->
+<section class="abstract">
+  <div class="container">
+    <h2>Abstract</h2>
+    <p>3D Gaussian Splatting (3DGS) has been leading recent advances in novel view synthesis due to its fast, high-quality rendering. Omnidirectional images in equirectangular projection (ERP) enable efficient data acquisition for 3DGS by capturing the entire surrounding scene in a single shot, but suffer from severe distortion near the poles. Existing next-best-view (NBV) methods are unsuitable for such images, as their perspective-based uncertainty metrics are biased by the non-uniform pixel density of ERP and require costly rendering of every candidate view. We propose RIGE-GS, a rendering-free NBV method for ERP images. By decomposing the rendering process, we show that the bias originates solely from per-pixel aggregation and isolate the projection term to derive a closed-form criterion that is bias-free by construction. Combined with the opacity and shape of 3D Gaussians, this criterion approximates the expected information gain without rendering. Experiments show that RIGE-GS reduces view selection time from seconds to milliseconds compared to rendering-based baselines, making near real-time view selection feasible, while achieving higher reconstruction quality when selecting views from a fixed set of candidates.</p>
+  </div>
+</section>
+
+<!-- ===================== Method ===================== -->
+<section id="method">
+  <div class="container">
+    <h2>Method</h2>
+    <figure class="fig">
+      <img class="diagram" src="assets/overview.webp" alt="Overview of RIGE-GS">
+      <figcaption><b>Overview.</b> RIGE-GS combines the intrinsic uncertainty of Gaussians with their geometric relationship to each candidate view, and selects the view that maximizes the D-optimality of the accumulated spatial information, without rendering. The Gaussians are then optimized on the selected view, and the process repeats.</figcaption>
+    </figure>
+    <p class="lead">Existing NBV methods for 3DGS measure information gain through rendered pixels. In ERP, this has two problems: pixels per solid angle grow by \(\sec\phi\) toward the poles, so the gain is inflated at high latitudes; and every candidate must be rendered at full panoramic resolution. RIGE-GS sidesteps both by scoring candidates directly from Gaussian attributes and the ERP projection Jacobian.</p>
+    <div class="steps">
+      <div class="step">
+        <h3>Bias-free spatial information</h3>
+        <p>Decomposing the rendering Jacobian into view transformation, projection, and rasterization shows that the pixel-density bias enters only through per-pixel rasterization. We discard that term and keep the tangent-plane projection Jacobian, which takes a closed form in global coordinates:</p>
+        <div class="eq">\[ J_{erp} = \frac{1}{r}\left(I - \hat{v}\hat{v}^{\top}\right) \]\[ J_{erp}^{\top} J_{erp} = \frac{1}{r^{2}}\,\Pi, \quad \Pi = I - \hat{v}\hat{v}^{\top} \]</div>
+        <p>Information decays with squared distance, and the projector \(\Pi\) keeps the viewing direction, so a redundant view from the same angle adds little while a view from a new angle adds a lot.</p>
+      </div>
+
+      <div class="step">
+        <h3>Intrinsic uncertainty from Gaussian attributes</h3>
+        <p>Each Gaussian's <b>opacity</b> tells whether it should exist, and its <b>shape</b> tells whether it is well optimized. We treat opacity as a Bernoulli probability and use its entropy, and penalize deviations from a thin, planar shape:</p>
+        <div class="eq">\[ U_{\alpha} = -\big(\alpha\log_2\alpha + (1-\alpha)\log_2(1-\alpha)\big) \]\[ U_{\lambda} = \frac{\lambda_1 - \lambda_2 + \lambda_3}{\lambda_1 + \epsilon} \]</div>
+        <p>The total is normalized by how much each Gaussian has already been observed, so exploration focuses on regions that remain uncertain.</p>
+      </div>
+
+      <div class="step">
+        <h3>Rendering-free D-optimal view selection</h3>
+        <p>For each candidate view \(V\), the closed-form term is weighted by a lightweight transmittance \(T_k\) (for occlusion) and the uncertainty score \(S_\tau^{(k)}\), and we pick the view that maximizes the gain in log-determinant:</p>
+        <div class="eq">\[ \hat{H}^{(k)}_{\tau} = \hat{H}^{(k)}_{\tau-1} + T_k\, S^{(k)}_{\tau}\, \frac{1}{r_k^{2}}\,\Pi_k \]\[ \mathcal{I}_\tau(V) = \sum_{k \in \mathcal{G}_V} \log \frac{\det\!\big(\hat{H}^{(k)}_{\tau} + \eta I\big)}{\det\!\big(\hat{H}^{(k)}_{\tau-1} + \eta I\big)} \]</div>
+        <p>The concave log-determinant saturates directions that are already observed, which naturally balances selections across the scene.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Results ===================== -->
+<section id="results">
+  <div class="container">
+    <h2>Results</h2>
+    <p>All policies run on the same ERP-aware backbone (360-GS) with the same candidate pool of 16 panoramas per room, averaged over 11 indoor rooms × 3 seeds.</p>
+
+    <h3>Reconstruction quality</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th rowspan="2">Policy</th><th colspan="3">3k iterations</th><th colspan="3">7k iterations</th><th colspan="3">10k iterations</th></tr>
+          <tr><th>SSIM↑</th><th>PSNR↑</th><th>LPIPS↓</th><th>SSIM↑</th><th>PSNR↑</th><th>LPIPS↓</th><th>SSIM↑</th><th>PSNR↑</th><th>LPIPS↓</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>360-GS (random)</td><td>0.749</td><td>21.604</td><td>0.272</td><td>0.747</td><td>21.757</td><td>0.252</td><td>0.740</td><td>21.700</td><td>0.252</td></tr>
+          <tr><td>FisherRF</td><td>0.781</td><td>22.815</td><td>0.232</td><td>0.784</td><td>23.752</td><td>0.213</td><td>0.778</td><td>23.728</td><td>0.213</td></tr>
+          <tr><td>POp-GS</td><td class="second">0.787</td><td class="second">23.284</td><td class="second">0.227</td><td class="second">0.789</td><td class="second">24.011</td><td class="second">0.209</td><td class="second">0.784</td><td class="second">23.986</td><td class="second">0.211</td></tr>
+          <tr class="ours"><td>RIGE-GS (Ours)</td><td class="best">0.800</td><td class="best">23.926</td><td class="best">0.210</td><td class="best">0.797</td><td class="best">24.372</td><td class="best">0.197</td><td class="best">0.791</td><td class="best">24.301</td><td class="best">0.201</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="legend"><span class="b">Best</span> &nbsp;<span class="s">Second best</span> &nbsp; At 3k iterations, RIGE-GS already nearly matches the PSNR that the strongest baseline reaches at 10k.</div>
+
+    <h3>View selection time</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Policy</th><th>Time complexity</th><th>Selection time</th></tr></thead>
+        <tbody>
+          <tr><td>360-GS (random)</td><td>\(O(1)\)</td><td>&lt; 0.02 ms</td></tr>
+          <tr><td>FisherRF</td><td>\(O(N_v \cdot \mathcal{R}(N_g))\)</td><td>1.37–2.21 s</td></tr>
+          <tr><td>POp-GS</td><td>\(O(N_v \cdot \mathcal{R}(N_g))\)</td><td>1.46–2.45 s</td></tr>
+          <tr class="ours"><td>RIGE-GS (Ours)</td><td>\(O(N_v \cdot N_g)\)</td><td>65–147 ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="legend">One selection step (scoring all 16 candidates) at the converged model, over rooms with 0.47M–1.14M Gaussians. \(\mathcal{R}\) denotes rendering.</div>
+
+    <h3>Qualitative comparison</h3>
+    <figure class="fig">
+      <div class="qual">
+        <span class="lbl">360-GS</span><img src="assets/qual_360gs.webp" alt="360-GS (random view selection)">
+        <span class="lbl">POp-GS</span><img src="assets/qual_popgs.webp" alt="POp-GS">
+        <span class="lbl ours">Ours</span><img src="assets/qual_ours.webp" alt="RIGE-GS (ours)">
+      </div>
+      <figcaption>360-GS leaves details blurred in under-observed regions. POp-GS recovers fine structures in cluttered, high-frequency areas but leaves other regions less reconstructed. RIGE-GS recovers boundaries and details evenly across the scene.</figcaption>
+    </figure>
+
+    <h3>Even exploration</h3>
+    <div class="two-col">
+      <figure class="fig"><img class="diagram" src="assets/distribution.png" alt="View selection distribution over azimuth"></figure>
+      <div>
+        <p class="side">Pixel-driven criteria (FisherRF, POp-GS) concentrate their selections on a few azimuths with high-frequency textures. Because RIGE-GS reads uncertainty from the Gaussians rather than from rendered pixels, its selections spread evenly across the candidate pool.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===================== Ablation ===================== -->
+<section id="ablation">
+  <div class="container">
+    <h2>Ablation Study</h2>
+    <p>We remove each component of the criterion in turn, under the same setup as the main comparison.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th rowspan="2">Variant</th><th colspan="3">3k iterations</th><th colspan="3">7k iterations</th><th colspan="3">10k iterations</th></tr>
+          <tr><th>SSIM↑</th><th>PSNR↑</th><th>LPIPS↓</th><th>SSIM↑</th><th>PSNR↑</th><th>LPIPS↓</th><th>SSIM↑</th><th>PSNR↑</th><th>LPIPS↓</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>w/o \(1/r^2\)</td><td class="best">0.800</td><td class="second">23.888</td><td class="best">0.210</td><td class="second">0.797</td><td>24.384</td><td class="second">0.197</td><td class="second">0.790</td><td>24.309</td><td class="second">0.200</td></tr>
+          <tr><td>w/o \(\Pi\)</td><td>0.665</td><td>19.182</td><td>0.368</td><td>0.707</td><td>21.074</td><td>0.295</td><td>0.702</td><td>21.124</td><td>0.295</td></tr>
+          <tr><td>w/o \(T_k\)</td><td>0.724</td><td>20.938</td><td>0.299</td><td>0.764</td><td>22.519</td><td>0.252</td><td>0.768</td><td>22.846</td><td>0.242</td></tr>
+          <tr><td>w/o \(U_\alpha\)</td><td class="second">0.799</td><td>23.767</td><td class="second">0.211</td><td class="best">0.798</td><td class="second">24.393</td><td class="best">0.196</td><td class="best">0.791</td><td class="second">24.326</td><td class="best">0.199</td></tr>
+          <tr><td>w/o \(U_\lambda\)</td><td class="best">0.800</td><td>23.882</td><td class="best">0.210</td><td class="best">0.798</td><td class="best">24.404</td><td class="best">0.196</td><td class="best">0.791</td><td class="best">24.336</td><td class="best">0.199</td></tr>
+          <tr><td>w/o \(U_\alpha, U_\lambda\)</td><td>0.716</td><td>20.325</td><td>0.303</td><td>0.754</td><td>22.120</td><td>0.260</td><td>0.759</td><td>22.492</td><td>0.250</td></tr>
+          <tr class="ours"><td>Full (Ours)</td><td class="best">0.800</td><td class="best">23.926</td><td class="best">0.210</td><td class="second">0.797</td><td>24.372</td><td class="second">0.197</td><td class="best">0.791</td><td>24.301</td><td>0.201</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="legend"><span class="b">Best</span> &nbsp;<span class="s">Second best</span></div>
+
+    <ul class="findings">
+      <li><b>Orthogonal projection \(\Pi\) is the core.</b> Removing it causes the largest drop of any single component. Without the viewing direction, the criterion cannot tell a redundant repeated view from an informative new angle.</li>
+      <li><b>Transmittance \(T_k\) handles occlusion.</b> Without it, PSNR drops by about 1.5 dB at 10k iterations, as the policy chases uncertain Gaussians hidden behind solid structures.</li>
+      <li><b>Intrinsic uncertainty is essential.</b> Removing both \(U_\alpha\) and \(U_\lambda\) costs 1.809 dB at 10k. Removing either alone barely changes the aggregate, yet the two flag largely different Gaussians (Pearson \(r = 0.059\), 10.6% overlap among the top-10% most uncertain).</li>
+      <li><b>Radial weight \(1/r^2\) matters little indoors.</b> Its effect is largely absorbed by self-normalization within the bounded depth range of indoor rooms; we keep it because it follows directly from the projection Jacobian.</li>
+    </ul>
+
+    <h3>Comparison with rendering-free heuristics</h3>
+    <p>Replacing our criterion with simple rendering-free heuristics shows that directional information alone is not enough without uncertainty weighting and log-determinant aggregation.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Policy</th><th>SSIM↑</th><th>PSNR↑</th><th>LPIPS↓</th></tr></thead>
+        <tbody>
+          <tr><td>Coverage</td><td class="second">0.7211</td><td class="second">22.59</td><td class="second">0.2606</td></tr>
+          <tr><td>Angular diversity</td><td>0.7139</td><td>22.40</td><td>0.2715</td></tr>
+          <tr><td>Angular diversity (per-Gaussian)</td><td>0.6812</td><td>20.80</td><td>0.3187</td></tr>
+          <tr class="ours"><td>RIGE-GS (Ours)</td><td class="best">0.7926</td><td class="best">25.06</td><td class="best">0.2002</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="legend">10k iterations on a fixed subset of five rooms × 3 seeds. Coverage picks the view farthest from those already chosen; angular diversity picks the view most orthogonal to the accumulated directions.</div>
+  </div>
+
+<!-- ===================== Perspective ===================== -->
+  <div class="container">
+    <h3>Generalization to Perspective 3DGS</h3>
+    <p>The criterion contains no latitude term, so it applies to perspective cameras without modification. On four indoor Mip-NeRF 360 scenes, it outperforms FisherRF while selecting views 72× faster.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Policy</th><th>SSIM↑</th><th>PSNR↑</th><th>LPIPS↓</th><th>Selection (s)↓</th></tr></thead>
+        <tbody>
+          <tr><td>3DGS (random)</td><td>0.7563</td><td>21.21</td><td>0.3472</td><td class="best">&lt; 0.01</td></tr>
+          <tr><td>FisherRF</td><td>0.7850</td><td>22.66</td><td>0.3311</td><td>31.51</td></tr>
+          <tr><td>POp-GS</td><td class="best">0.8138</td><td class="best">23.48</td><td class="best">0.3082</td><td>244.19</td></tr>
+          <tr class="ours"><td>RIGE-GS (Ours)</td><td class="second">0.7974</td><td class="second">22.90</td><td class="second">0.3223</td><td class="second">0.44</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="legend">20k iterations, averaged over 4 scenes × 3 seeds.</div>
+    <p class="note-p">A perspective candidate covers only 27–75% of the Gaussians, so candidates differ mainly in <i>which</i> Gaussians they see. In ERP, every candidate covers at least 97% of them, so <i>how</i> they are observed becomes the main distinction, which is exactly what \(\Pi\) and the log-determinant capture. This is why the advantage is larger for ERP.</p>
+  </div>
+  </section>
+
+<!-- ===================== Acknowledgements ===================== -->
+<section id="acknowledgements">
+  <div class="container">
+    <h2>Acknowledgements</h2>
+    <p>This work was supported by the National Research Foundation of Korea (NRF) grant funded by the Korea government (MSIT) (RS-2026-25480008).</p>
+    <p>Our implementation builds on
+      <a href="https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/">3D Gaussian Splatting</a> and
+      <a href="https://github.com/LeoDarcy/360GS">360-GS</a>,
+      and we evaluate on the indoor panorama dataset released with 360-GS.
+      Perspective experiments use scenes from <a href="https://jonbarron.info/mipnerf360/">Mip-NeRF 360</a>.
+      Our baselines are adapted from
+      <a href="https://jiangwenpl.github.io/FisherRF/">FisherRF</a>.
+      We thank the authors for releasing their code and data.</p>
+  </div>
+</section>
+
+<!-- ===================== BibTeX ===================== -->
+<section id="bibtex">
+  <div class="container">
+    <h2>BibTeX</h2>
+    <div class="bib-box">
+      <button class="copy" type="button" onclick="copyBib(this)">Copy</button>
+<pre id="bib">@inproceedings{lee2027rigegs,
+  title     = {RIGE-GS: Rendering-Free Information Gain for Equirectangular Gaussian Splatting},
+  author    = {Huiseong Lee and Hyungki Kim},
+  booktitle = {Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
+  year      = {2027}
+}</pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>© 2026 Huiseong Lee. <a href="https://huiseong-lee.github.io/">huiseong-lee.github.io</a></p>
+  </div>
+</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters: [{left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}]});"></script>
+<script>
+  function copyBib(btn) {
+    navigator.clipboard.writeText(document.getElementById("bib").textContent).then(function () {
+      btn.textContent = "Copied!";
+      setTimeout(function () { btn.textContent = "Copy"; }, 1500);
+    });
+  }
+</script>
+</body>
+</html>
